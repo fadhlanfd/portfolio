@@ -76,9 +76,14 @@ export function Softphone() {
 
   const stopVoice = useCallback(() => {
     if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
-    if (audio.current) {
-      audio.current.pause();
-      audio.current.src = "";
+    const a = audio.current;
+    if (a) {
+      // detach handlers first: clearing src fires "error", which would start text-to-speech
+      a.onended = null;
+      a.onerror = null;
+      a.pause();
+      a.removeAttribute("src");
+      a.load();
     }
     finishSpeech.current?.();
     finishSpeech.current = null;
@@ -142,6 +147,8 @@ export function Softphone() {
         };
         finishSpeech.current = finish;
         const tts = () => {
+          // stopped (hang-up, mute or a newer prompt) before the fallback kicked in
+          if (done || mutedRef.current) return finish();
           if (typeof speechSynthesis === "undefined") return finish();
           const u = new SpeechSynthesisUtterance(text);
           u.lang = "en-US";
@@ -297,8 +304,9 @@ export function Softphone() {
     try {
       await logCdr("voicemail", vm);
       push("r", "RTP", "voicemail recorded");
+      const my = run.current;
       await speak("goodbye");
-      void hangup("pbx");
+      if (run.current === my) void hangup("pbx");
     } catch (err) {
       setVmError(err instanceof Error ? err.message : "The message couldn't be saved.");
       setVmState("error");
@@ -409,7 +417,11 @@ export function Softphone() {
           </button>
         </div>
         <p className="mt-3 text-xs leading-relaxed text-muted">
-          {VOICE.recorded ? `Voice prompts recorded by ${VOICE.speaker}.` : "Voice prompts use your browser's text-to-speech."} You can also type
+          {!VOICE.recorded
+            ? "Voice prompts use your browser's text-to-speech."
+            : VOICE.kind === "ai-clone"
+              ? `Voice prompts use an AI clone of ${VOICE.speaker}'s voice.`
+              : `Voice prompts recorded by ${VOICE.speaker}.`} You can also type
           0–9 on your keyboard.
         </p>
       </div>
