@@ -33,6 +33,7 @@ export type Stats = {
 };
 
 interface Store {
+  ping(): Promise<void>;
   insert(c: NewCall): Promise<void>;
   stats(): Promise<Stats>;
   voicemails(): Promise<Voicemail[]>;
@@ -79,6 +80,10 @@ class PgStore implements Store {
       throw e;
     });
     return this.ready;
+  }
+
+  async ping() {
+    await this.sql`select 1`;
   }
 
   async insert(c: NewCall) {
@@ -153,6 +158,8 @@ type MemRow = CallRow & { vm?: NewCall["voicemail"] };
 
 class MemoryStore implements Store {
   private rows: MemRow[] = [];
+
+  async ping() {}
 
   async insert(c: NewCall) {
     this.rows.unshift({

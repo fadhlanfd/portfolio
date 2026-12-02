@@ -46,6 +46,15 @@ export async function POST(request: Request) {
       return Response.json({ error: "Add your name, a valid email and a message." }, { status: 400 });
   }
 
+  // ?dryRun=1 validates and echoes the record without saving it (used by the API console).
+  if (new URL(request.url).searchParams.get("dryRun") === "1") {
+    return Response.json({
+      ok: true,
+      dryRun: true,
+      record: { durationMs: Math.round(durationMs), path, disposition, voicemail: voicemail ? { ...voicemail, email: "(hidden)" } : null },
+    });
+  }
+
   try {
     await store().insert({ durationMs: Math.round(durationMs), path, disposition, voicemail });
   } catch (e) {

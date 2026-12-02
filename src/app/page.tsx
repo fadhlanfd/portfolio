@@ -3,10 +3,13 @@ import { SipLadder } from "@/components/SipLadder";
 import { ContactForm } from "@/components/ContactForm";
 import { Softphone } from "@/components/demo/Softphone";
 import { CallStats } from "@/components/demo/CallStats";
+import { ApiConsole } from "@/components/demo/ApiConsole";
+import { CommitFeed } from "@/components/demo/CommitFeed";
 import { certifications, education, experience, profile, projects, skills } from "@/data/profile";
 
 const nav = [
   { href: "#demo", label: "Live demo" },
+  { href: "#api", label: "API" },
   { href: "#work", label: "Work" },
   { href: "#experience", label: "Experience" },
   { href: "#skills", label: "Skills" },
@@ -119,6 +122,44 @@ export default function Home() {
               </p>
               <div className="mt-8">
                 <CallStats />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* API console */}
+        <section aria-labelledby="api" className="border-t border-rule py-20 sm:py-24">
+          <div className="mx-auto max-w-6xl px-5 sm:px-8">
+            <SectionHeading
+              id="api"
+              title="Try my API"
+              intro="The backend behind this page is live. Pick an endpoint, send a real request, and see the response, timing and the same call in cURL, JavaScript or Java."
+            />
+            <div className="mt-10">
+              <ApiConsole />
+            </div>
+            <div className="mt-8 grid gap-6 lg:grid-cols-2">
+              <CommitFeed />
+              <div className="rounded-md border border-rule bg-paper p-5">
+                <h3 className="font-semibold">How a call reaches the database</h3>
+                <ol className="mt-4 space-y-4">
+                  {[
+                    ["Browser", "The softphone plays tones and prompts locally and tracks the menu path."],
+                    ["Next.js route handler", "POST /api/calls validates the record and rate-limits by IP on Vercel."],
+                    ["PostgreSQL on Neon", "The record is inserted into the calls table; voicemail details stay private."],
+                    ["Dashboard", "GET /api/stats aggregates with SQL (FILTER, unnest, date_trunc) and the page refreshes it."],
+                  ].map(([title, text], i) => (
+                    <li key={title} className="grid grid-cols-[1.75rem_1fr] gap-3">
+                      <span className="flex size-7 items-center justify-center rounded-full border border-ink/30 text-sm font-medium" aria-hidden>
+                        {i + 1}
+                      </span>
+                      <div>
+                        <p className="font-medium">{title}</p>
+                        <p className="text-sm leading-relaxed text-muted">{text}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
               </div>
             </div>
           </div>

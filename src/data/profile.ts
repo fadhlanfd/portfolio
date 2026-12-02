@@ -111,10 +111,12 @@ export const projects: Project[] = [
       "Softphone with real DTMF tones (Web Audio), voice prompts (Web Speech) and a live SIP ladder trace.",
       "The same IVR written as an Asterisk dialplan, highlighted as the call moves between contexts.",
       "Next.js API routes write call detail records to Postgres; the dashboard reads aggregates every 20 seconds.",
+      "A public API console on the page sends real requests to the backend, with an OpenAPI spec and cURL, JavaScript and Java snippets.",
     ],
     stack: ["Next.js", "TypeScript", "PostgreSQL", "Web Audio", "Web Speech", "SIP", "Asterisk"],
     links: [
       { label: "Try the call", href: "#demo" },
+      { label: "Try the API", href: "#api" },
       { label: "Source code", href: "https://github.com/fadhlanfd/portfolio" },
     ],
   },

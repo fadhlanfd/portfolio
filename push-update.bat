@@ -4,7 +4,7 @@ title Push update to GitHub (auto-deploys to Vercel)
 cd /d "%~dp0"
 set "PATH=%PATH%;C:\Program Files\Git\cmd;C:\Program Files\nodejs;C:\Program Files\GitHub CLI"
 git add -A
-git commit -m "feat: browser IVR call demo with Postgres call records and live dashboard"
+git commit -m "feat: API console, GitHub feed, recorded voice prompt support"
 git push
 if errorlevel 1 (echo [ERROR] Push gagal. Kirim screenshot ke Claude. & pause & exit /b 1)
 echo.

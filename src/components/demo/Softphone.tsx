@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { DIALPLAN, KEYMAP, MENU_LABEL, PROMPTS, type Disposition, type MenuId } from "@/lib/ivr";
+import { DIALPLAN, KEYMAP, MENU_LABEL, type Disposition, type MenuId } from "@/lib/ivr";
+import { PROMPT_TEXT, VOICE, promptSrc, type PromptKey } from "@/data/voice";
 
 type Phase = "idle" | "calling" | "connected" | "ended";
 type Trace = { t: number; dir: "r" | "l"; method: string; note: string; raw?: string };
@@ -70,11 +71,23 @@ export function Softphone() {
   const menuRef = useRef<MenuId | null>(null);
   const callId = useRef("");
   const traceBox = useRef<HTMLDivElement | null>(null);
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const finishSpeech = useRef<(() => void) | null>(null);
+
+  const stopVoice = useCallback(() => {
+    if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
+    if (audio.current) {
+      audio.current.pause();
+      audio.current.src = "";
+    }
+    finishSpeech.current?.();
+    finishSpeech.current = null;
+  }, []);
 
   useEffect(() => {
     mutedRef.current = muted;
-    if (muted && typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
-  }, [muted]);
+    if (muted) stopVoice();
+  }, [muted, stopVoice]);
 
   useEffect(() => {
     if (phase !== "connected" && phase !== "calling") return;
@@ -89,8 +102,8 @@ export function Softphone() {
 
   useEffect(() => () => {
     run.current++;
-    if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
-  }, []);
+    stopVoice();
+  }, [stopVoice]);
 
   const push = (dir: Trace["dir"], method: string, note: string, raw?: string) =>
     setTrace((tr) => [...tr, { t: Date.now() - t0.current, dir, method, note, raw }]);
@@ -113,15 +126,43 @@ export function Softphone() {
     g.gain.linearRampToValueAtTime(0, end);
   }, []);
 
-  const speak = useCallback((text: string) => {
-    setSubtitle(text);
-    if (mutedRef.current || typeof speechSynthesis === "undefined") return;
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "en-US";
-    u.rate = 1.02;
-    speechSynthesis.speak(u);
-  }, []);
+  // Plays a recorded prompt (or text-to-speech) and resolves when it finishes.
+  const speak = useCallback(
+    (key: PromptKey) =>
+      new Promise<void>((resolve) => {
+        stopVoice();
+        const text = PROMPT_TEXT[key];
+        setSubtitle(text);
+        if (mutedRef.current) return resolve();
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          resolve();
+        };
+        finishSpeech.current = finish;
+        const tts = () => {
+          if (typeof speechSynthesis === "undefined") return finish();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = "en-US";
+          u.rate = 1.02;
+          u.onend = finish;
+          u.onerror = finish;
+          speechSynthesis.speak(u);
+          // some browsers never fire onend; don't block the call flow
+          setTimeout(finish, 1500 + text.length * 75);
+        };
+        const src = promptSrc(key);
+        if (!src) return tts();
+        audio.current ??= new Audio();
+        const a = audio.current;
+        a.onended = finish;
+        a.onerror = tts;
+        a.src = src;
+        a.play().catch(tts);
+      }),
+    [stopVoice],
+  );
 
   const logCdr = useCallback(async (disposition: Disposition, voicemail?: { name: string; email: string; message: string }) => {
     const res = await fetch("/api/calls", {
@@ -140,10 +181,11 @@ export function Softphone() {
       menuRef.current = m;
       setMenu(m);
       path.current = [...path.current, m];
-      speak(PROMPTS[m]);
+      const spoken = speak(m);
       if (m === "voicemail") {
         // wait for the prompt, then the tone
-        await wait(mutedRef.current ? 400 : 3200);
+        await spoken;
+        await wait(250);
         if (run.current !== my) return;
         tone([1000], 450, 0.06);
         setVmState("open");
@@ -194,7 +236,7 @@ export function Softphone() {
   const hangup = useCallback(
     async (by: "you" | "pbx" = "you") => {
       const my = ++run.current;
-      if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
+      stopVoice();
       const wasConnected = connected.current;
       if (wasConnected) {
         push(by === "you" ? "r" : "l", "BYE", by === "you" ? "you hung up" : "PBX ended the call");
@@ -214,7 +256,7 @@ export function Softphone() {
         }
       }
     },
-    [logCdr],
+    [logCdr, stopVoice],
   );
 
   const press = useCallback(
@@ -225,7 +267,13 @@ export function Softphone() {
       push("r", `DTMF ${key}`, "RFC 4733 telephone-event");
       const next = KEYMAP[menuRef.current][key];
       if (next) void enter(next, run.current);
-      else speak(`Sorry, ${key} isn't an option here. ${PROMPTS[menuRef.current]}`);
+      else {
+        const current = menuRef.current;
+        const my = run.current;
+        void speak("invalid").then(() => {
+          if (run.current === my && menuRef.current === current) void speak(current);
+        });
+      }
     },
     [enter, phase, speak, tone],
   );
@@ -249,8 +297,7 @@ export function Softphone() {
     try {
       await logCdr("voicemail", vm);
       push("r", "RTP", "voicemail recorded");
-      speak("Thanks, your message is saved. Goodbye.");
-      await wait(mutedRef.current ? 300 : 2200);
+      await speak("goodbye");
       void hangup("pbx");
     } catch (err) {
       setVmError(err instanceof Error ? err.message : "The message couldn't be saved.");
@@ -362,7 +409,8 @@ export function Softphone() {
           </button>
         </div>
         <p className="mt-3 text-xs leading-relaxed text-muted">
-          Uses your speakers for the voice prompts. You can also type 0–9 on your keyboard.
+          {VOICE.recorded ? `Voice prompts recorded by ${VOICE.speaker}.` : "Voice prompts use your browser's text-to-speech."} You can also type
+          0–9 on your keyboard.
         </p>
       </div>
 

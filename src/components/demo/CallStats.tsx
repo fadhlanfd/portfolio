@@ -14,6 +14,8 @@ type Stats = {
   source: "postgres" | "memory";
 };
 
+const KEY_FOR: Partial<Record<MenuId, string>> = { backend: "1", fullstack: "2", voicemail: "3" };
+
 const RESULT: Record<Disposition, string> = {
   completed: "Completed",
   voicemail: "Left a message",
@@ -126,7 +128,9 @@ export function CallStats() {
             {stats.byMenu.map((m) => (
               <li key={m.menu}>
                 <div className="flex justify-between text-sm">
-                  <span>{MENU_LABEL[m.menu]}</span>
+                  <span>
+                    {MENU_LABEL[m.menu]} <span className="text-muted">(key {KEY_FOR[m.menu]})</span>
+                  </span>
                   <span className="tabular-nums text-muted">{m.calls}</span>
                 </div>
                 <div className="mt-1.5 h-2 rounded-full bg-panel">
@@ -135,6 +139,9 @@ export function CallStats() {
               </li>
             ))}
           </ul>
+          <p className="mt-5 text-xs leading-relaxed text-muted">
+            Each bar counts calls that reached that menu. Call, then press the key shown after the welcome message.
+          </p>
         </figure>
       </div>
 
