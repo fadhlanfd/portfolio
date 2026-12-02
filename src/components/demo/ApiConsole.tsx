@@ -25,7 +25,6 @@ const ENDPOINTS: Endpoint[] = [
     body: JSON.stringify({ durationMs: 42000, path: ["main", "fullstack"], disposition: "completed" }, null, 2),
     hint: 'Try "disposition": "voicemail" without a voicemail object, or a menu that doesn\'t exist, to see the validation errors.',
   },
-  { id: "github", method: "GET", path: "/api/github", summary: "My latest repositories and commits, fetched from the GitHub API and cached for 30 minutes." },
   { id: "openapi", method: "GET", path: "/api/openapi", summary: "OpenAPI 3.1 description of every endpoint on this site." },
 ];
 

@@ -8,7 +8,7 @@ import { PROMPTS, type MenuId } from "@/lib/ivr";
 export type PromptKey = MenuId | "invalid" | "goodbye";
 
 export const VOICE = {
-  recorded: false,
+  recorded: true,
   speaker: "Fadhlan",
   // keys that have a recording in public/audio/ivr/
   files: ["main", "backend", "fullstack", "voicemail", "invalid", "goodbye"] as PromptKey[],

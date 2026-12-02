@@ -30,8 +30,7 @@ Replace `public/Fadhlan_Fadhlillah_CV.pdf` and `public/fadhlan.jpg` to update th
 ## Developer demo
 
 The "Try my API" section is a live API console: `GET /api/health`, `GET /api/stats`,
-`POST /api/calls?dryRun=1`, `GET /api/github` (repos and commits, cached 30 min) and
-`GET /api/openapi` (OpenAPI 3.1). Each request shows status, time and size, plus cURL,
+`POST /api/calls?dryRun=1` and `GET /api/openapi` (OpenAPI 3.1). Each request shows status, time and size, plus cURL,
 JavaScript and Java snippets.
 
 ## Your own voice in the IVR
@@ -45,7 +44,6 @@ then set `recorded: true` in `src/data/voice.ts`. Missing files fall back to tex
 | --- | --- |
 | `DATABASE_URL` | Postgres connection string. Set automatically when you add Neon from Vercel → Storage. |
 | `ADMIN_PASSWORD` | Password for the `/admin` voicemail inbox. |
-| `GITHUB_TOKEN` | Optional. Raises the GitHub API rate limit for `/api/github`. |
 
 ## Contact form
 

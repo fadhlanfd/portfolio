@@ -21,7 +21,7 @@ npm run lint
 - `src/components/demo/Softphone.tsx` — browser IVR softphone: WebAudio DTMF/ringback, speechSynthesis prompts, SIP trace, dialplan tab; posts a CDR to /api/calls on hang-up
 - `src/components/demo/CallStats.tsx` — live dashboard reading /api/stats (refresh 20s + `cdr:logged` window event)
 - `src/data/voice.ts` — recorded voice prompts (public/audio/ivr/*.mp3, `recorded` flag); TTS fallback. Script: telephony/voice-script.md
-- `src/components/demo/ApiConsole.tsx`, `CommitFeed.tsx` — developer demo; endpoints /api/health, /api/github (30-min cache), /api/openapi, /api/calls?dryRun=1. Keep the OpenAPI spec in sync when adding endpoints.
+- `src/components/demo/ApiConsole.tsx` — developer demo; endpoints /api/health, /api/stats, /api/openapi, /api/calls?dryRun=1. Keep the OpenAPI spec in sync when adding endpoints.
 - `src/lib/ivr.ts` — IVR menus, prompts, key map, dialplan blocks (keep in sync with `telephony/asterisk/extensions.conf`)
 - `src/lib/db.ts` — CDR store: Postgres when DATABASE_URL/POSTGRES_URL is set, memory otherwise; auto-creates table `calls`
 - `src/app/api/calls`, `api/stats`, `api/admin/voicemails`, `app/admin` — CDR write, aggregates, private inbox (ADMIN_PASSWORD)

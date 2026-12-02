@@ -35,7 +35,6 @@ export function GET() {
           responses: { "201": { description: "Saved" }, "200": { description: "Dry run result" }, "400": { description: "Validation error" }, "429": { description: "Rate limited" } },
         },
       },
-      "/api/github": { get: { summary: "Recent repositories and commits from GitHub (cached 30 min)", responses: { "200": { description: "Activity" }, "502": { description: "GitHub unavailable" } } } },
       "/api/admin/voicemails": { get: { summary: "Private voicemail inbox", security: [{ bearer: [] }], responses: { "200": { description: "Messages" }, "401": { description: "Wrong password" } } } },
     },
     components: { securitySchemes: { bearer: { type: "http", scheme: "bearer" } } },

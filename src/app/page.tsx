@@ -4,7 +4,6 @@ import { ContactForm } from "@/components/ContactForm";
 import { Softphone } from "@/components/demo/Softphone";
 import { CallStats } from "@/components/demo/CallStats";
 import { ApiConsole } from "@/components/demo/ApiConsole";
-import { CommitFeed } from "@/components/demo/CommitFeed";
 import { certifications, education, experience, profile, projects, skills } from "@/data/profile";
 
 const nav = [
@@ -138,11 +137,9 @@ export default function Home() {
             <div className="mt-10">
               <ApiConsole />
             </div>
-            <div className="mt-8 grid gap-6 lg:grid-cols-2">
-              <CommitFeed />
-              <div className="rounded-md border border-rule bg-paper p-5">
+            <div className="mt-8 rounded-md border border-rule bg-paper p-5 sm:p-6">
                 <h3 className="font-semibold">How a call reaches the database</h3>
-                <ol className="mt-4 space-y-4">
+                <ol className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                   {[
                     ["Browser", "The softphone plays tones and prompts locally and tracks the menu path."],
                     ["Next.js route handler", "POST /api/calls validates the record and rate-limits by IP on Vercel."],
@@ -160,7 +157,6 @@ export default function Home() {
                     </li>
                   ))}
                 </ol>
-              </div>
             </div>
           </div>
         </section>
