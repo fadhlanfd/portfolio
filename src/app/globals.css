@@ -1,0 +1,124 @@
+@import "tailwindcss";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-sans/700.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+/*
+  Palette: a switchboard room.
+  panel  — cool grey of a rack cabinet
+  paper  — the light surface content sits on
+  ink    — deep navy of the console
+  muted  — secondary text
+  lamp   — amber line lamp, the one loud colour
+  line   — teal of a connected trunk, used for links
+*/
+@theme {
+  --color-panel: #e7ebef;
+  --color-paper: #f6f8fa;
+  --color-ink: #13243a;
+  --color-ink-2: #1c3250;
+  --color-muted: #55657a;
+  --color-rule: #c9d2dc;
+  --color-lamp: #f2a900;
+  --color-line: #0b6e6d;
+
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  background: var(--color-panel);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "kern", "liga";
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-lamp);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+::selection {
+  background: var(--color-lamp);
+  color: var(--color-ink);
+}
+
+/* SIP ladder: the hero's single orchestrated moment */
+@keyframes sip-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes sip-draw-rev {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes sip-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes lamp-on {
+  0%,
+  60% {
+    background: #3a4e6a;
+    box-shadow: none;
+  }
+  100% {
+    background: var(--color-lamp);
+    box-shadow: 0 0 12px 2px rgb(242 169 0 / 0.55);
+  }
+}
+
+.sip-msg {
+  opacity: 0;
+  animation: sip-fade 0.01s linear forwards;
+  animation-delay: var(--d);
+}
+.sip-msg .sip-arrow-r {
+  animation: sip-draw 0.45s ease-out both;
+  animation-delay: var(--d);
+}
+.sip-msg .sip-arrow-l {
+  animation: sip-draw-rev 0.45s ease-out both;
+  animation-delay: var(--d);
+}
+.lamp {
+  animation: lamp-on 3.4s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .sip-msg,
+  .sip-msg .sip-arrow-r,
+  .sip-msg .sip-arrow-l,
+  .lamp {
+    animation: none;
+    opacity: 1;
+  }
+  .lamp {
+    background: var(--color-lamp);
+  }
+}
