@@ -26,7 +26,7 @@ export function SipLadder() {
         </div>
         <div className="text-right">
           <div className="font-medium text-paper">fadhlan</div>
-          <div>ext. 110</div>
+          <div>Bandung, ID</div>
         </div>
       </div>
 
@@ -79,10 +79,10 @@ export function SipLadder() {
           Call connected
         </span>
         <a
-          href="#contact"
+          href="#demo"
           className="rounded-sm bg-lamp px-3.5 py-2 text-sm font-semibold text-ink transition-colors hover:bg-[#ffc233]"
         >
-          Start the call
+          Try the live call
         </a>
       </figcaption>
     </figure>

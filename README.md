@@ -5,7 +5,13 @@ Personal portfolio and online CV. Fullstack & Backend Software Engineer (Java Sp
 ## Stack
 
 - **Frontend:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, IBM Plex fonts
-- **Backend:** Next.js Route Handler `POST /api/contact` (validation, honeypot, email via Resend)
+- **Backend:** Next.js Route Handlers
+  - `POST /api/calls` — stores a call detail record (CDR) for each demo call
+  - `GET /api/stats` — anonymous aggregates for the live dashboard
+  - `GET /api/admin/voicemails` — private voicemail inbox (`/admin`, bearer password)
+  - `POST /api/contact` — contact form email via Resend
+- **Database:** PostgreSQL (Neon on Vercel) via `postgres`; table is created on first use. Falls back to memory without `DATABASE_URL`.
+- **Telephony demo:** browser softphone with DTMF tones (Web Audio, ITU-T Q.23), voice prompts (Web Speech), a live SIP ladder trace, and the matching Asterisk dialplan in `telephony/asterisk/extensions.conf`.
 - **Hosting:** Vercel
 
 ## Run locally
@@ -20,6 +26,13 @@ npm run build
 
 Everything on the page comes from `src/data/profile.ts`: summary, projects, experience, skills, links.
 Replace `public/Fadhlan_Fadhlillah_CV.pdf` and `public/fadhlan.jpg` to update the CV download and photo.
+
+## Environment variables
+
+| Name | What it does |
+| --- | --- |
+| `DATABASE_URL` | Postgres connection string. Set automatically when you add Neon from Vercel → Storage. |
+| `ADMIN_PASSWORD` | Password for the `/admin` voicemail inbox. |
 
 ## Contact form
 

@@ -100,6 +100,25 @@ export const projects: Project[] = [
     stack: ["React", "Ant Design", "Express.js", "PostgreSQL"],
   },
   {
+    slug: "ivr-demo",
+    title: "Browser IVR and call analytics",
+    client: "Personal project, this site",
+    sector: "Telephony, fullstack",
+    period: "2026",
+    summary:
+      "A phone call you can make from this page: SIP signalling, an IVR menu and voicemail, with every call stored as a record in Postgres and charted on a live dashboard.",
+    contributions: [
+      "Softphone with real DTMF tones (Web Audio), voice prompts (Web Speech) and a live SIP ladder trace.",
+      "The same IVR written as an Asterisk dialplan, highlighted as the call moves between contexts.",
+      "Next.js API routes write call detail records to Postgres; the dashboard reads aggregates every 20 seconds.",
+    ],
+    stack: ["Next.js", "TypeScript", "PostgreSQL", "Web Audio", "Web Speech", "SIP", "Asterisk"],
+    links: [
+      { label: "Try the call", href: "#demo" },
+      { label: "Source code", href: "https://github.com/fadhlanfd/portfolio" },
+    ],
+  },
+  {
     slug: "fluent-ai",
     title: "FluentAI Coach",
     client: "Personal project",

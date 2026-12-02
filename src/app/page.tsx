@@ -1,9 +1,12 @@
 import Image from "next/image";
 import { SipLadder } from "@/components/SipLadder";
 import { ContactForm } from "@/components/ContactForm";
+import { Softphone } from "@/components/demo/Softphone";
+import { CallStats } from "@/components/demo/CallStats";
 import { certifications, education, experience, profile, projects, skills } from "@/data/profile";
 
 const nav = [
+  { href: "#demo", label: "Live demo" },
   { href: "#work", label: "Work" },
   { href: "#experience", label: "Experience" },
   { href: "#skills", label: "Skills" },
@@ -97,6 +100,30 @@ export default function Home() {
           <SipLadder />
         </section>
 
+        {/* Live demo */}
+        <section aria-labelledby="demo" className="border-t border-rule py-20 sm:py-24">
+          <div className="mx-auto max-w-6xl px-5 sm:px-8">
+            <SectionHeading
+              id="demo"
+              title="Call me from this page"
+              intro="A small call center in your browser. Dial in, pick options on the keypad, leave a message. The console beside the phone shows the SIP signalling and the Asterisk dialplan behind each step."
+            />
+            <div className="mt-10">
+              <Softphone />
+            </div>
+
+            <div className="mt-20">
+              <h3 id="call-stats" className="text-2xl font-semibold tracking-tight">Live call records</h3>
+              <p className="mt-2 max-w-2xl text-muted">
+                Every call above becomes a call detail record in Postgres, the same way a PBX logs traffic. This dashboard reads them back.
+              </p>
+              <div className="mt-8">
+                <CallStats />
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* Work */}
         <section aria-labelledby="work" className="bg-paper py-20 sm:py-24">
           <div className="mx-auto max-w-6xl px-5 sm:px-8">
@@ -140,8 +167,8 @@ export default function Home() {
                           <a
                             key={l.href}
                             href={l.href}
-                            target="_blank"
-                            rel="noreferrer"
+                            target={l.href.startsWith("#") ? undefined : "_blank"}
+                            rel={l.href.startsWith("#") ? undefined : "noreferrer"}
                             className={
                               i === 0
                                 ? "rounded-sm bg-ink px-4 py-2 text-sm font-semibold text-paper transition-colors hover:bg-ink-2"
@@ -274,7 +301,7 @@ export default function Home() {
       <footer className="border-t border-rule">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-8 text-sm text-muted sm:px-8">
           <p>© {2026} {profile.name}</p>
-          <p>Built with Next.js and Tailwind CSS, hosted on Vercel.</p>
+          <p>Built with Next.js, Tailwind CSS and Postgres, hosted on Vercel.</p>
         </div>
       </footer>
     </>
